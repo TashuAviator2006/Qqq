@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ghost Tempo Real — Manual 20 (Local Time Fix)</title>
+  <style>
+    :root{ --card:#2563eb; --card2:#1e55d9; }
+    *{box-sizing:border-box}
+    body{margin:0;background:#0b0f17;color:#fff;font-family:Arial,Helvetica,sans-serif}
+    .wrap{max-width:760px;margin:0 auto;padding:18px}
+    .top{position:sticky;top:0;z-index:5;background:#0f172a;border-bottom:1px solid rgba(255,255,255,.06);padding:12px 14px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .title{font-weight:900}
+    .meta{font-size:12px;color:#a5b4fc}
+    .btn{appearance:none;border:0;border-radius:12px;background:#2563eb;color:#fff;padding:12px 16px;font-weight:900;box-shadow:0 10px 24px rgba(37,99,235,.45);cursor:pointer}
+    .btn:active{transform:translateY(1px)}
+    .list{margin-top:12px}
+    .item{background:linear-gradient(180deg,var(--card),var(--card2));margin:10px 0;padding:18px;border-radius:14px;font-weight:800;letter-spacing:.6px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 20px rgba(0,0,0,.35)}
+    .vals{display:flex;gap:22px;font-family:ui-monospace,Consolas,Menlo,monospace}
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="row">
+      <div class="title">👻 GHOST • Tempo Real — <span style="opacity:.85">Manual</span></div>
+      <button class="btn" id="gen">Generate Now</button>
+    </div>
+    <div class="meta">Timezone: Asia/Colombo — Format: <b>HH:MM</b> • <b>TEMPO REAL</b> X.XXx • mm:ss • Conf%</div>
+  </div>  <div class="wrap">
+    <div class="list" id="list"></div>
+  </div>  <script>
+    // —— helpers (Colombo time)
+    const TZ='Asia/Colombo';
+    function nowLK(){ try{ return new Date(new Date().toLocaleString('en-GB',{timeZone:TZ})); }catch(e){ return new Date(); } }
+    function pad(n){ return String(n).padStart(2,'0'); }
+    function hhmm(d){ return pad(d.getHours())+":"+pad(d.getMinutes()); }
+
+    function sampleOdd(){
+      const r = Math.random();
+      if(r<0.70){ return 2 + Math.random()*5; }      // 2–7x main
+      else if(r<0.93){ return 7 + Math.random()*5; } // 7–12x
+      else if(r<0.985){ return 12 + Math.random()*8; } // 12–20x
+      else { return 20 + Math.random()*20; }         // 20–40x rare
+    }
+
+    function confidenceFor(x){
+      if(x<2) return Math.round(80+Math.random()*6);
+      if(x<4) return Math.round(88+Math.random()*7);
+      if(x<7) return Math.round(86+Math.random()*9);
+      if(x<12) return Math.round(82+Math.random()*9);
+      if(x<20) return Math.round(78+Math.random()*7);
+      return Math.round(74+Math.random()*5);
+    }
+
+    function durationSec(){ return 8 + Math.floor(Math.random()*52); }
+
+    function makeCard(){
+      const ts = nowLK();
+      const tsText = hhmm(ts);
+      const x = sampleOdd();
+      const sec = durationSec(); const mm=Math.floor(sec/60), ss=sec%60;
+      const conf = confidenceFor(x);
+      const div = document.createElement('div');
+      div.className='item';
+      div.innerHTML = `<span>${tsText} — TEMPO REAL ${x.toFixed(2)}X</span>`+
+                      `<span class="vals"><span>${mm}:${pad(ss)}</span><span>${conf}%</span
